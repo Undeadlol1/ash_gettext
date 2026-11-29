@@ -150,18 +150,18 @@ defmodule AshGettext.InterpolatedMessageExtractTest do
   } do
     {path, source} = write_app(tmp_dir, "InterpolatedOne", @app)
 
-    error = assert_raise CompileError, fn -> extract(path) end
+    error = assert_raise RuntimeError, fn -> extract(path) end
 
-    assert error.description =~ "#{path}:#{line_of(source, "too heavy")}"
+    assert error.message =~ "#{path}:#{line_of(source, "too heavy")}"
   end
 
   test "every interpolated message is named in the one error", %{tmp_dir: tmp_dir} do
     {path, source} = write_app(tmp_dir, "InterpolatedTwo", @app)
 
-    error = assert_raise CompileError, fn -> extract(path) end
+    error = assert_raise RuntimeError, fn -> extract(path) end
 
-    assert error.description =~ "#{path}:#{line_of(source, "Grant failed")}"
-    assert error.description =~ "#{path}:#{line_of(source, "too heavy")}"
+    assert error.message =~ "#{path}:#{line_of(source, "Grant failed")}"
+    assert error.message =~ "#{path}:#{line_of(source, "too heavy")}"
   end
 
   test "constant messages still extract", %{tmp_dir: tmp_dir} do

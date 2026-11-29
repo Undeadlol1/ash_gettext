@@ -12,9 +12,9 @@ defmodule AshGettext.Extractor do
   A validation or change module a resource uses is read from its source file:
   every `message:` whose value is a plain string is found there. An
   interpolated message (`message: "too heavy: \#{weight}"`) cannot be a msgid,
-  so it is reported as a compile warning instead. The scan of the app's whole
-  source (`app_messages/2`) skips interpolated messages silently: most are
-  logs and other texts that are not Ash errors.
+  so extraction fails with one `CompileError` naming the path and line of every
+  one. The scan of the app's whole source (`app_messages/2`) skips interpolated
+  messages silently: most are logs and other texts that are not Ash errors.
   """
 
   alias AshGettext.AshMessages
@@ -73,6 +73,22 @@ defmodule AshGettext.Extractor do
   """
   @spec resource_messages(module(), boolean(), MapSet.t(String.t())) :: [located()]
   def resource_messages(resource, messages?, scanned_paths \\ MapSet.new()) do
+    %{messages: messages, interpolated: interpolated} =
+      resource_findings(resource, messages?, scanned_paths)
+
+    refuse_interpolated!(interpolated)
+    messages
+  end
+
+  @doc """
+  `resource_messages/3`, with the interpolated messages found in the modules the
+  resource uses returned instead of raised.
+  """
+  @spec resource_findings(module(), boolean(), MapSet.t(String.t())) :: %{
+          messages: [located()],
+          interpolated: [interpolated()]
+        }
+  def resource_findings(resource, messages?, scanned_paths \\ MapSet.new()) do
     labels =
       for label <- Spark.Dsl.Extension.get_entities(resource, [:gettext]),
           do: {label.text, entity_location(label, :text, nil)}
@@ -80,8 +96,32 @@ defmodule AshGettext.Extractor do
     {messages, modules} =
       if messages?, do: walk(dsl_entities(resource), nil, {[], []}), else: {[], []}
 
-    place(labels ++ messages, resource) ++
-      Enum.flat_map(Enum.uniq(modules), &module_messages(&1, scanned_paths))
+    found = Enum.map(Enum.uniq(modules), &module_messages(&1, scanned_paths))
+
+    %{
+      messages: place(labels ++ messages, resource) ++ Enum.flat_map(found, & &1.messages),
+      interpolated: Enum.flat_map(found, & &1.interpolated)
+    }
+  end
+
+  @doc """
+  Raises one `CompileError` naming the path and line of every interpolated
+  message, so they can all be fixed in one pass. Does nothing for `[]`.
+  """
+  @spec refuse_interpolated!([interpolated()]) :: :ok
+  def refuse_interpolated!([]), do: :ok
+
+  def refuse_interpolated!(interpolated) do
+    places = interpolated |> Enum.uniq() |> Enum.sort_by(&{&1.path, &1.line})
+    [%{path: path, line: line} | _rest] = places
+
+    raise CompileError,
+      file: path,
+      line: line,
+      description:
+        "an interpolated message cannot be a msgid, so it could not be translated. " <>
+          ~s|Write a constant message and pass the varying part as vars, e.g. message: "must be at most %{max}", vars: [max: max]. | <>
+          "Found at:\n" <> Enum.map_join(places, "\n", &"  #{&1.path}:#{&1.line}")
   end
 
   @doc """
@@ -263,10 +303,13 @@ defmodule AshGettext.Extractor do
          true <- app_source?(path),
          {:ok, contents} <- File.read(path) do
       result = find_messages([{path, contents}])
-      Enum.each(result.interpolated, &warn_interpolated/1)
-      if MapSet.member?(scanned_paths, path), do: [], else: located(result)
+
+      %{
+        messages: if(MapSet.member?(scanned_paths, path), do: [], else: located(result)),
+        interpolated: Enum.map(result.interpolated, &%{&1 | path: Path.relative_to_cwd(&1.path)})
+      }
     else
-      _not_the_apps -> []
+      _not_the_apps -> %{messages: [], interpolated: []}
     end
   end
 
@@ -278,15 +321,6 @@ defmodule AshGettext.Extractor do
 
   defp app_source?(path),
     do: not String.starts_with?(path, Mix.Project.deps_path() <> "/")
-
-  defp warn_interpolated(%{path: path, line: line}) do
-    IO.warn(
-      "this interpolated message cannot be a msgid, so it is not translated. " <>
-        ~s|Write a constant message and pass the varying part as vars, e.g. message: "must be at most %{max}", vars: [max: max].|,
-      file: path,
-      line: line
-    )
-  end
 
   @doc """
   Scan `sources` — a list of `{path, contents}` — for translatable messages.
