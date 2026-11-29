@@ -42,7 +42,7 @@ Add it to your deps:
 ```elixir
 def deps do
   [
-    {:ash_gettext, "~> 0.3"}
+    {:ash_gettext, "~> 0.4"}
   ]
 end
 ```
@@ -272,7 +272,8 @@ The metadata has `backend`, `text_domain`, `msgid` and `locale`.
   template by hand, or write it with a Gettext macro. Enum labels, attribute
   labels and `message:` strings are extracted.
 - **A message built with `#{...}` cannot be translated.** Write `%{name}` in
-  the text and pass the value instead.
+  the text and pass the value instead. In a validation, change or other module
+  a resource uses, `mix gettext.extract` fails and lists every such message.
 - **An action with its own `error_handler` is not translated.**
 
 ## For AI assistants

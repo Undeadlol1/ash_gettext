@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 — 2026-11-29
+
+### Breaking
+
+`mix gettext.extract` now fails when a validation, change, preparation, generic-action `run`, manual-action or calculation module a resource uses has an interpolated `message:` (`message: "too heavy: #{weight}"`). It was a compile warning, which fails nothing, so such texts shipped untranslated. The error lists the path and line of every one. Rewrite each with a constant message and `vars`:
+
+```elixir
+message: "too heavy: %{weight}", vars: [weight: weight]
+```
+
+There is no option to turn the check off. An interpolated message in a plain module no resource uses is still skipped silently.
+
 ## 0.3.0 — 2026-11-11
 
 ### Upgrading

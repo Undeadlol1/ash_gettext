@@ -32,7 +32,7 @@ defmodule AshGettext.GettextExtractTest do
           {:error, field: :weight, message: "must weigh at least 30 kg"}
 
         weight when is_integer(weight) and weight > 900 ->
-          {:error, field: :weight, message: "too heavy: \#{weight}"}
+          {:error, field: :weight, message: "too heavy"}
 
         _fine ->
           :ok
@@ -328,13 +328,5 @@ defmodule AshGettext.GettextExtractTest do
     test "a text from a file outside the project, relative to it", %{pots: pots} do
       assert references(pots, "from a sibling app") == [{"../sibling_app/lib/s.ex", 3}]
     end
-  end
-
-  test "an interpolated message is a warning that names its line", %{
-    warnings: warnings,
-    source: source
-  } do
-    assert warnings =~ "cannot be a msgid"
-    assert warnings =~ Path.basename(source)
   end
 end

@@ -9,7 +9,7 @@ defaults; add options only when a requirement demands them.
 
 ## Setup
 
-- Add `{:ash_gettext, "~> 0.3"}` to deps. It needs `:ash`,
+- Add `{:ash_gettext, "~> 0.4"}` to deps. It needs `:ash`,
   `:spark` and `:gettext` (a Gettext backend, `use Gettext.Backend`, must
   already exist in the app). `{:ash_json_api, "~> 1.4"}` is optional: add it
   only if the app serves JSON:API.
@@ -150,9 +150,9 @@ defaults; add options only when a requirement demands them.
   There is no `ash_gettext` extract task.
 - Write a `message:` as a literal string in the resource or in the validation
   or change module it uses. Text elsewhere follows Gettext's usual rules. An
-  interpolated string (`"... #{x}"`) is a compile
-  warning during extraction and cannot be a msgid: use a constant msgid with
-  `%{var}` and `vars:`.
+  interpolated string (`"... #{x}"`) cannot be a msgid:
+  in a module a resource uses, `mix gettext.extract` fails with every path:line
+  listed. Use a constant msgid with `%{var}` and `vars:`.
 - Do not edit the generated `.pot`. Translations go in the `.po` files.
 - Set `translate_errors? false` on a domain to switch translation off for
   all its resources. Set `require_resource_extension? true` to get a

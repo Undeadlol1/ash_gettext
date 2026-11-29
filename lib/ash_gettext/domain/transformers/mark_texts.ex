@@ -10,6 +10,7 @@ defmodule AshGettext.Domain.Transformers.MarkTexts do
 
   It runs in the domain, not the resource: an Ash domain compiles its
   resources first, so a resource waiting on its domain would deadlock.
+  An interpolated message in a module a resource uses fails the compile.
   Messages are left out when the domain sets `translate_errors? false`. It
   only does work while Gettext is extracting, so a normal compile is unchanged.
   """
@@ -44,11 +45,17 @@ defmodule AshGettext.Domain.Transformers.MarkTexts do
 
     scanned = MapSet.new(scan.messages, &{&1.msgid, &1.path})
 
-    texts =
+    findings =
       for %{resource: resource} <- Transformer.get_entities(dsl_state, [:resources]),
           Code.ensure_compiled(resource) == {:module, resource},
           AshGettext.Resource in Spark.extensions(resource),
-          text <- Extractor.resource_messages(resource, errors?, scan.paths),
+          do: Extractor.resource_findings(resource, errors?, scan.paths)
+
+    findings |> Enum.flat_map(& &1.interpolated) |> Extractor.refuse_interpolated!()
+
+    texts =
+      for %{messages: messages} <- findings,
+          text <- messages,
           not MapSet.member?(scanned, {text.msgid, text.path}),
           do: text
 
