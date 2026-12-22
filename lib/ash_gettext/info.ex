@@ -121,7 +121,10 @@ defmodule AshGettext.Info do
   end
 
   defp resolve(resolver, actor) do
-    resolver.resolve(actor)
+    case resolver.resolve(actor) do
+      answer when is_atom(answer) and answer not in [nil, true, false] -> Atom.to_string(answer)
+      answer -> answer
+    end
   rescue
     exception -> failed(resolver, Exception.format_banner(:error, exception))
   catch

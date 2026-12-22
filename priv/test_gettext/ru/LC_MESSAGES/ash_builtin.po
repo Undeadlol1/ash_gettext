@@ -45,3 +45,6 @@ msgstr "Что-то пошло не так. Номер ошибки: %{id}"
 
 msgid "must be less than %{less_than}"
 msgstr "должно быть меньше %{less_than}"
+
+msgid "must have length of between %{min} and %{max}"
+msgstr "длина должна быть от %{min} до %{max}"

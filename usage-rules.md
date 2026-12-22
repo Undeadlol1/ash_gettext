@@ -11,8 +11,8 @@ defaults; add options only when a requirement demands them.
 
 - Add `{:ash_gettext, "~> 0.4"}` to deps. It needs `:ash`,
   `:spark` and `:gettext` (a Gettext backend, `use Gettext.Backend`, must
-  already exist in the app). `{:ash_json_api, "~> 1.4"}` is optional: add it
-  only if the app serves JSON:API.
+  already exist in the app). `{:ash_json_api, "~> 1.6"}` and `{:ash_graphql, "~> 1.0"}` are
+  optional: add one only if the app serves JSON:API or GraphQL.
 - Translating text needs no domain block or resource extension. Those are
   for translating errors.
 - No application config is required. Do not add `config :ash_gettext`. All
@@ -74,16 +74,16 @@ defaults; add options only when a requirement demands them.
 
 - Actions find their language themselves. For the pure functions, pass the
   `locale` argument; `AshGettext.Locale.Normalizer.normalize(locale,
-  AshGettext.known_locales(backend), "en")` cuts `"ru_RU"` to `"ru"` and
-  falls back to the default for a language with no catalog.
+  AshGettext.known_locales(backend), "en")` gives `"pt_BR"` for
+  `"pt-BR"` when that catalog exists, else `"pt"`, else the default.
 - A domain names one resolver: `locale_resolver MyApp.LocaleResolver`. It is
   required: the build fails without it.
 - A resolver implements `@behaviour AshGettext.Locale.Resolver` with
   `resolve/1`. It receives the actor (never `nil`) and returns a locale
   string, or `nil` for Gettext's current language:
   `def resolve(%{language: language}), do: language` and
-  `def resolve(_actor), do: nil`. The answer is cut to its language
-  (`"ru_RU"` becomes `"ru"`); one with no catalog becomes `default_locale`.
+  `def resolve(_actor), do: nil`. The answer is fitted to a catalog
+  (`"pt-BR"` reads `pt_BR`, else `pt`); one with no catalog becomes `default_locale`.
 - There is no language in the action context. With no actor, such as a
   visitor who is not signed in, wrap the call in
   `Gettext.with_locale(MyApp.Gettext, "ru", fn -> ... end)`.
@@ -208,5 +208,7 @@ defaults; add options only when a requirement demands them.
 - Assert the text through the real action:
   `Gettext.with_locale(MyApp.Gettext, "ru", fn -> Ash.create(changeset) end)`,
   then check the error's message.
-- Do not change the process language in a test. It leaks between tests and
-  breaks `async: true`. Use `Gettext.with_locale(backend, "ru", fn -> ... end)`.
+- Set the language with `Gettext.put_locale/2` at the top of the test, or wrap
+  the call in `Gettext.with_locale(backend, "ru", fn -> ... end)`. Each test
+  runs in its own process, so the language leaks nowhere and `async: true` stays
+  safe. A `Task` the test starts does not inherit it.

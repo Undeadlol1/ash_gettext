@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — 2026-11-29
+## 0.4.0 — 2026-12-22
 
 ### Breaking
 
@@ -11,6 +11,20 @@ message: "too heavy: %{weight}", vars: [weight: weight]
 ```
 
 There is no option to turn the check off. An interpolated message in a plain module no resource uses is still skipped silently.
+
+## 0.3.1 — 2026-12-22
+
+### Fixed
+
+- A regional translation you ship is now used. With a `pt_BR` catalog, a user whose language is `pt_BR` or `pt-BR` reads it. Before, they got `pt`, or your default language when there was no `pt`. A text missing from `pt_BR` is taken from `pt`.
+- An `AshGettext.Error` you return now reaches a GraphQL client with its translated message, `code`, `fields` and `vars`. Before, the client only read "something went wrong". Its own message is also kept when its `code` is one like `:not_found`.
+- Enum labels and attribute labels are translated when Gettext's language is set to something like `ru-RU`. Before, only errors were, and labels stayed in English.
+- A `locale_resolver` may return an atom such as `:ru`. Before, it was ignored without a word.
+- A value in an error's `vars` can be a map, a tuple or a list of atoms. Before, translating such an error crashed the action.
+- Ash's own "must have length of between 1 and 10" is translated when one number is part of the other. Before, it stayed in English.
+- `mix gettext.extract` finds the `message:` texts in your embedded resources. Run `mix gettext.extract --merge` to get them.
+- `mix ash_gettext.install --apply` no longer breaks a file whose `extensions:` list has another list inside it, and it lists the resources it could not set up because they use a base module of yours.
+- The docs said a few wrong things, such as "read errors are not translated" and AshJsonApi 1.4 (it must be 1.6 or newer).
 
 ## 0.3.0 — 2026-11-11
 

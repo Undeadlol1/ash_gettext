@@ -109,7 +109,7 @@ defmodule AshGettext.Enum do
 
   @doc false
   def translate(backend, text_domain, text) when is_binary(text),
-    do: AshGettext.translate(backend, text_domain, text, [], Gettext.get_locale(backend))
+    do: AshGettext.translate(backend, text_domain, text, [], AshGettext.process_locale(backend))
 
   def translate(_backend, _text_domain, other), do: other
 end

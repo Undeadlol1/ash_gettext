@@ -34,8 +34,8 @@ actor.
 
 ## What the answer turns into
 
-The answer is cut to a language your catalogs have. `ru_RU` and `en-US`
-become `ru` and `en`. A language with no catalog becomes `default_locale`.
+The answer is fitted to a catalog you have: `pt-BR` reads `pt_BR`, else `pt`.
+A language with no catalog becomes `default_locale`.
 `AshGettext.known_locales/1` reads the languages from the backend's `priv`
 directory, so adding a language directory is all it takes to support one.
 
