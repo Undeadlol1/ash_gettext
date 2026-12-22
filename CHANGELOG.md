@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.4 — 2026-12-22
+
+### Fixed
+
+- A value in an error's `vars` can now be a map, a tuple or a list of atoms. Before, translating such an error crashed the action. A list is shown with commas between its items.
+
 ## 0.3.3 — 2026-12-22
 
 ### Fixed
