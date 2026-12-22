@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 — 2026-12-22
+
+### Fixed
+
+- Every built-in sentence in `ash_builtin.pot` now points at the place it is really written: its own line in Ash's code (`deps/ash/lib/...`), in Ash's template when it is only there, or its own line in this library's list. Before, all of them carried one identical reference line. Run `mix gettext.extract --merge` to refresh the file.
+
 ## 0.3.1 — 2026-12-22
 
 ### Fixed
