@@ -326,7 +326,7 @@ defmodule AshGettext.GettextExtractTest do
     test "a sentence found in Ash's code is not also sent to Ash's template", %{pots: pots} do
       for message <- messages(pots, "ash_builtin"),
           paths = for({path, _line} <- List.flatten(message.references), do: path),
-          Enum.any?(paths, &String.ends_with?(&1, ".ex")) do
+          Enum.any?(paths, &String.starts_with?(&1, "deps/ash/lib/")) do
         refute "deps/ash/priv/gettext/ash.pot" in paths
       end
     end
