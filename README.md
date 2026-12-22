@@ -118,8 +118,8 @@ Code outside an action, such as a job that formats text, picks the language
 with `Gettext.with_locale/3`.
 
 A resolver must be a pure function of the actor: read the language off the
-loaded actor, do not query the database. `ru_RU` and `en-US` are cut to the
-language, and a language with no catalog becomes `default_locale`. More in
+loaded actor, do not query the database. `pt-BR` uses your `pt_BR`
+catalog, else `pt`; a language with no catalog becomes `default_locale`. More in
 [Locales](documentation/topics/locales.md).
 
 ### Translate an enum
@@ -265,8 +265,10 @@ The metadata has `backend`, `text_domain`, `msgid` and `locale`.
 
 ## Limits
 
-- **Read errors are not translated in a direct call.** Over JSON:API and
-  GraphQL they are. See [Translating errors](documentation/topics/translating-errors.md).
+- **Some calls from your own code are not translated**, such as "not found"
+  from `Ash.get` and a read whose actor is passed only to `Ash.read`. Over
+  JSON:API and GraphQL they are. See "What is not translated" in
+  [Translating errors](documentation/topics/translating-errors.md).
 - **Text passed to `AshGettext.translate/5` is not extracted.** `mix gettext.extract`
   does not see it. Add it to the
   template by hand, or write it with a Gettext macro. Enum labels, attribute
