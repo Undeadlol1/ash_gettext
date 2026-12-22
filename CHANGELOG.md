@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3 — 2026-12-22
+
+### Fixed
+
+- `mix gettext.extract` now finds the `message:` texts in your embedded resources. Before, they were missing from the template, so users read them in English. Run `mix gettext.extract --merge` after upgrading to get them.
+
 ## 0.3.2 — 2026-12-22
 
 ### Fixed

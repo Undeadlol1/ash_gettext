@@ -32,6 +32,8 @@ writes itself that equals a built-in sentence is in both.
 - Every `label` in a resource's `gettext` block.
 - Every `message` in a resource's DSL: validations, identities and the rest,
   and every policy's `error_message`.
+- The same in every embedded resource used as the type of an attribute or an
+  argument, also inside a list, map, keyword, struct or union.
 - Every literal `message:` in the validation, change, preparation, generic-action
   `run`, `manual` action and calculation modules a resource uses. Their source files are read.
 - Every sentence Ash writes itself: "must be present", "length must be less
