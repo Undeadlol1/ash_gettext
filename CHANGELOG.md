@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.8 — 2026-12-22
+
+### Changed
+
+- The guides are shorter: text that repeated the README word for word is gone.
+
 ## 0.3.7 — 2026-12-22
 
 ### Fixed

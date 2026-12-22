@@ -2,7 +2,7 @@ defmodule AshGettext.MixProject do
   use Mix.Project
 
   @source_url "https://github.com/Undeadlol1/ash_gettext"
-  @version "0.3.7"
+  @version "0.3.8"
 
   def project do
     [
