@@ -59,9 +59,11 @@ defmodule AshGettext do
     msgid = to_msgid(msgid)
     bindings = bindings |> to_bindings() |> Map.new()
 
-    locale
-    |> backend.lgettext(text_domain, nil, msgid, bindings)
-    |> covered_or_missing(backend, {locale, text_domain, msgid}, msgid, bindings)
+    or_parent_language(locale, fn locale ->
+      locale
+      |> backend.lgettext(text_domain, nil, msgid, bindings)
+      |> covered_or_missing(backend, {locale, text_domain, msgid}, msgid, bindings)
+    end)
   end
 
   @doc false
@@ -169,9 +171,11 @@ defmodule AshGettext do
     bindings = bindings |> to_bindings() |> Map.new() |> Map.put_new(:count, count)
     form = if count == 1, do: msgid, else: msgid_plural
 
-    locale
-    |> backend.lngettext(text_domain, nil, msgid, msgid_plural, count, bindings)
-    |> covered_or_missing(backend, {locale, text_domain, msgid}, form, bindings)
+    or_parent_language(locale, fn locale ->
+      locale
+      |> backend.lngettext(text_domain, nil, msgid, msgid_plural, count, bindings)
+      |> covered_or_missing(backend, {locale, text_domain, msgid}, form, bindings)
+    end)
   end
 
   @doc """
@@ -225,6 +229,20 @@ defmodule AshGettext do
     if function_exported?(backend, :__gettext__, 1),
       do: backend.__gettext__(:default_locale),
       else: Application.get_env(:gettext, :default_locale, "en")
+  end
+
+  # Gettext itself never looks in `pt` for a text `pt_BR` lacks.
+  defp or_parent_language(locale, look_up) do
+    with {:missing, _untranslated} = missing <- look_up.(locale) do
+      case locale |> String.split("_") |> Enum.drop(-1) do
+        [] ->
+          missing
+
+        parent ->
+          with {:missing, _untranslated} <- or_parent_language(Enum.join(parent, "_"), look_up),
+               do: missing
+      end
+    end
   end
 
   # Emits `[:ash_gettext, :translation, :missing]` so an app can count gaps.

@@ -118,8 +118,8 @@ Code outside an action, such as a job that formats text, picks the language
 with `Gettext.with_locale/3`.
 
 A resolver must be a pure function of the actor: read the language off the
-loaded actor, do not query the database. `ru_RU` and `en-US` are cut to the
-language, and a language with no catalog becomes `default_locale`. More in
+loaded actor, do not query the database. `pt-BR` uses your `pt_BR`
+catalog, else `pt`; a language with no catalog becomes `default_locale`. More in
 [Locales](documentation/topics/locales.md).
 
 ### Translate an enum

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-12-22
+
+### Fixed
+
+- A regional translation you ship is now used. With a `pt_BR` catalog, a user whose language is `pt_BR` or `pt-BR` reads it. Before, the region was cut off, so they got `pt`, or your default language when there was no `pt`. A text missing from `pt_BR` is taken from `pt`, so a regional catalog can hold only what differs.
+
 ## 0.3.0 — 2026-11-11
 
 ### Upgrading
