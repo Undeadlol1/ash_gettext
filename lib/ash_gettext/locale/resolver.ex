@@ -18,5 +18,5 @@ defmodule AshGettext.Locale.Resolver do
   @doc """
   Return the actor's language, or `nil` for Gettext's current process language.
   """
-  @callback resolve(actor :: term()) :: String.t() | nil
+  @callback resolve(actor :: term()) :: String.t() | atom() | nil
 end

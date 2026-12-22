@@ -81,6 +81,45 @@ defmodule AshGettext.GraphqlTest do
     end
   end
 
+  describe "an AshGettext.Error" do
+    test "reaches a Russian reader with its translated message, code, fields and vars" do
+      {:ok, %{data: data}} =
+        run(
+          ~s|mutation { createNote(input: {title: "heavy"}) { errors { message code fields vars } } }|,
+          @russian
+        )
+
+      assert [
+               %{
+                 "message" => "Вес должен быть не менее 30 кг",
+                 "code" => "weight_too_low",
+                 "fields" => ["weight"],
+                 "vars" => %{min: 30}
+               }
+             ] = data["createNote"]["errors"]
+    end
+
+    test "keeps its own message when its code is one the transport has a sentence for" do
+      assert %{"message" => "Вес должен быть не менее 30 кг", "code" => "not_found"} =
+               create_note(~s|title: "lost"|, @russian)
+    end
+
+    test "sends the client no field of this library's own" do
+      error = AshGettext.Error.exception(code: :weight_too_low, message: "greeting")
+      reply = AshGraphql.Error.to_error(error)
+
+      assert reply
+             |> AshGettext.Graphql.translate_error(%{domain: Graph, actor: @russian})
+             |> Map.keys()
+             |> Enum.sort() == [:code, :fields, :message, :short_message, :vars]
+    end
+
+    test "reaches an English reader in English" do
+      assert %{"message" => "Weight must be at least 30 kg", "code" => "weight_too_low"} =
+               create_note(~s|title: "heavy"|, @english)
+    end
+  end
+
   describe "a reader in the source language" do
     test "gets the same reply as a domain with translation switched off" do
       assert create_note(~s|weight: 40|, @english) ==

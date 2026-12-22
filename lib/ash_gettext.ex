@@ -57,11 +57,13 @@ defmodule AshGettext do
           {:ok, String.t()} | {:missing, String.t()}
   def translate_or_missing(backend, text_domain, msgid, bindings, locale) do
     msgid = to_msgid(msgid)
-    bindings = bindings |> to_bindings() |> Map.new()
+    bindings = to_binding_map(bindings)
 
-    locale
-    |> backend.lgettext(text_domain, nil, msgid, bindings)
-    |> covered_or_missing(backend, {locale, text_domain, msgid}, msgid, bindings)
+    or_parent_language(locale, fn locale ->
+      locale
+      |> backend.lgettext(text_domain, nil, msgid, bindings)
+      |> covered_or_missing(backend, {locale, text_domain, msgid}, msgid, bindings)
+    end)
   end
 
   @doc false
@@ -111,9 +113,13 @@ defmodule AshGettext do
   end
 
   defp with_names_for_values(text, bindings) do
-    Enum.reduce(bindings, {text, []}, fn {name, value}, {text, written} ->
-      shown = if is_binary(value), do: value, else: inspect(value)
-
+    bindings
+    |> Enum.map(fn {name, value} ->
+      {name, if(is_binary(value), do: value, else: inspect(value))}
+    end)
+    # Longest first, so the "1" inside "10" is not taken for another value.
+    |> Enum.sort_by(fn {_name, shown} -> -String.length(shown) end)
+    |> Enum.reduce({text, []}, fn {name, shown}, {text, written} ->
       if shown != "" and String.contains?(text, shown),
         do: {String.replace(text, shown, "%{#{name}}"), [{name, shown} | written]},
         else: {text, written}
@@ -166,12 +172,14 @@ defmodule AshGettext do
       ) do
     msgid = to_msgid(msgid)
     msgid_plural = to_msgid(msgid_plural)
-    bindings = bindings |> to_bindings() |> Map.new() |> Map.put_new(:count, count)
+    bindings = bindings |> to_binding_map() |> Map.put_new(:count, count)
     form = if count == 1, do: msgid, else: msgid_plural
 
-    locale
-    |> backend.lngettext(text_domain, nil, msgid, msgid_plural, count, bindings)
-    |> covered_or_missing(backend, {locale, text_domain, msgid}, form, bindings)
+    or_parent_language(locale, fn locale ->
+      locale
+      |> backend.lngettext(text_domain, nil, msgid, msgid_plural, count, bindings)
+      |> covered_or_missing(backend, {locale, text_domain, msgid}, form, bindings)
+    end)
   end
 
   @doc """
@@ -190,8 +198,8 @@ defmodule AshGettext do
     {backend, text_domain, msgid} = attribute_lookup!(resource, attribute)
 
     backend
-    |> translate_or_missing(text_domain, msgid, [], Gettext.get_locale(backend))
-    |> report_missing(backend, text_domain, msgid, Gettext.get_locale(backend))
+    |> translate_or_missing(text_domain, msgid, [], process_locale(backend))
+    |> report_missing(backend, text_domain, msgid, process_locale(backend))
     |> text_of()
   end
 
@@ -202,7 +210,18 @@ defmodule AshGettext do
           {:ok, String.t()} | {:missing, String.t()}
   def attribute_label_or_missing(resource, attribute) do
     {backend, text_domain, msgid} = attribute_lookup!(resource, attribute)
-    translate_or_missing(backend, text_domain, msgid, [], Gettext.get_locale(backend))
+    translate_or_missing(backend, text_domain, msgid, [], process_locale(backend))
+  end
+
+  @doc false
+  # Gettext's current language, fitted to the catalogs (`ru-RU` reads `ru`).
+  @spec process_locale(backend()) :: locale()
+  def process_locale(backend) do
+    AshGettext.Locale.Normalizer.normalize(
+      Gettext.get_locale(backend),
+      known_locales(backend),
+      source_locale(backend)
+    )
   end
 
   @doc """
@@ -225,6 +244,20 @@ defmodule AshGettext do
     if function_exported?(backend, :__gettext__, 1),
       do: backend.__gettext__(:default_locale),
       else: Application.get_env(:gettext, :default_locale, "en")
+  end
+
+  # Gettext itself never looks in `pt` for a text `pt_BR` lacks.
+  defp or_parent_language(locale, look_up) do
+    with {:missing, _untranslated} = missing <- look_up.(locale) do
+      case locale |> String.split("_") |> Enum.drop(-1) do
+        [] ->
+          missing
+
+        parent ->
+          with {:missing, _untranslated} <- or_parent_language(Enum.join(parent, "_"), look_up),
+               do: missing
+      end
+    end
   end
 
   # Emits `[:ash_gettext, :translation, :missing]` so an app can count gaps.
@@ -313,6 +346,21 @@ defmodule AshGettext do
 
   defp to_msgid(msgid) when is_atom(msgid), do: Atom.to_string(msgid)
   defp to_msgid(msgid) when is_binary(msgid), do: msgid
+
+  # Gettext writes a value with `to_string/1`, which crashes for a map, a tuple
+  # or a list of atoms. A list is joined, anything else without text is inspected.
+  defp to_binding_map(bindings) do
+    bindings |> to_bindings() |> Map.new(fn {name, value} -> {name, to_text(value)} end)
+  end
+
+  defp to_text(value) when is_list(value) do
+    if List.ascii_printable?(value),
+      do: to_string(value),
+      else: Enum.map_join(value, ", ", &to_text/1)
+  end
+
+  defp to_text(value) when is_binary(value), do: value
+  defp to_text(value), do: if(String.Chars.impl_for(value), do: value, else: inspect(value))
 
   defp to_bindings(bindings) when is_list(bindings), do: bindings
   defp to_bindings(bindings) when is_map(bindings), do: Enum.to_list(bindings)
