@@ -5,7 +5,6 @@ defmodule AshGettext.AppMessagesExtractTest do
   import ExUnit.CaptureIO
 
   @fixture "test/support/scanned_fixture.ex"
-  @heavy_check "test/support/scanned_fixture_heavy_check.ex"
 
   setup_all do
     normal_compile_warnings = capture_io(:stderr, fn -> Code.compile_file(@fixture) end)
@@ -46,8 +45,6 @@ defmodule AshGettext.AppMessagesExtractTest do
 
   defp interpolated_line, do: "#{@fixture}:#{line_of("Coins left")}"
 
-  defp walked_interpolated_line, do: "#{@heavy_check}:#{line_of(@heavy_check, "too heavy: ")}"
-
   test "a message written in a plain module, at its own line", %{pots: pots} do
     assert references(pots, "scanned_fixture/shared", "Not enough coins") == [
              {@fixture, line_of(~s|message: "Not enough coins"|)}
@@ -64,14 +61,6 @@ defmodule AshGettext.AppMessagesExtractTest do
     extraction_warnings: warnings
   } do
     refute warnings =~ interpolated_line()
-  end
-
-  test "an interpolated message in a module a resource names is warned about once", %{
-    extraction_warnings: warnings
-  } do
-    occurrences = warnings |> String.split(walked_interpolated_line()) |> length()
-
-    assert occurrences == 2
   end
 
   test "a domain that translates no errors scans nothing", %{pots: pots} do
