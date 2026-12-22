@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6 — 2026-12-22
+
+### Fixed
+
+- `mix ash_gettext.install` now lists the resources it could not set up because they use a base module of yours (`use MyApp.Resource`). Before, it skipped them without a word, and their errors stayed in English.
+
 ## 0.3.5 — 2026-12-22
 
 ### Fixed
