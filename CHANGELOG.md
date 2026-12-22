@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 — 2026-12-22
+
+### Fixed
+
+- An `AshGettext.Error` you return now reaches a GraphQL client with its translated message, `code`, `fields` and `vars`. Before, the client only read "something went wrong". Its message is also kept when its `code` is one like `:not_found`, over GraphQL and JSON:API. Before, JSON:API showed a general sentence instead.
+
 ## 0.3.1 — 2026-12-22
 
 ### Fixed

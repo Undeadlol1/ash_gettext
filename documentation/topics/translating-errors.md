@@ -122,6 +122,8 @@ action but a read. Over JSON:API it renders as:
 }
 ```
 
+Over GraphQL it has the same `code` and message, with `fields` and `vars`.
+
 ## What is not translated
 
 - GraphQL's own query checks, and GraphQL's "something went wrong" reply
