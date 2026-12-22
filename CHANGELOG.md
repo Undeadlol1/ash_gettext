@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.7 — 2026-12-22
+
+### Fixed
+
+- The docs no longer say things that are wrong: read errors are translated, except for a few calls that are now listed; AshJsonApi must be 1.6 or newer; and the example in the testing guide uses the right key for the actor.
+
 ## 0.3.6 — 2026-12-22
 
 ### Fixed
