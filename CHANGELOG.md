@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5 — 2026-12-22
+
+### Fixed
+
+- `mix ash_gettext.install --apply` no longer breaks a file whose `extensions:` list has another list inside it. Before, it could write code that did not compile.
+
 ## 0.3.4 — 2026-12-22
 
 ### Fixed
