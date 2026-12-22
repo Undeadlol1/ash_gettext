@@ -300,9 +300,10 @@ defmodule AshGettext.Extractor do
          true <- app_source?(path),
          {:ok, contents} <- File.read(path) do
       result = find_messages([{path, contents}])
+      scanned = if MapSet.member?(scanned_paths, path), do: [], else: located(result)
 
       %{
-        messages: if(MapSet.member?(scanned_paths, path), do: [], else: located(result)),
+        messages: scanned ++ error_texts(path, contents),
         interpolated: Enum.map(result.interpolated, &%{&1 | path: Path.relative_to_cwd(&1.path)})
       }
     else
@@ -314,6 +315,26 @@ defmodule AshGettext.Extractor do
     for %{msgid: msgid, references: references} <- messages,
         %{path: path, line: line} <- references,
         do: %{msgid: msgid, path: path, line: line}
+  end
+
+  # `{:error, "..."}`: an Ash error only in a module a resource uses, so the scan
+  # of the whole app leaves it out.
+  defp error_texts(path, contents) do
+    with {:ok, ast} <- parse(contents) do
+      {_ast, found} =
+        Macro.prewalk(ast, [], fn
+          {:__block__, _, [{{:__block__, _, [:error]}, {:__block__, meta, [text]}}]} = node, found
+          when is_binary(text) ->
+            {node, [%{msgid: text, path: path, line: meta[:line]} | found]}
+
+          node, found ->
+            {node, found}
+        end)
+
+      Enum.reverse(found)
+    else
+      :error -> []
+    end
   end
 
   defp app_source?(path),

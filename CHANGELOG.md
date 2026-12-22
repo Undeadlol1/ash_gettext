@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 — 2026-12-22
+
+### Fixed
+
+- Labels on related records are in the right language when there is no actor. Before, when Ash loaded some of them in the background, those came out in your default language.
+- An enum with a `backend:` of its own now has its `<attribute>_label` in the actor's language. Before, it stayed in the default language.
+- `mix gettext.extract` finds an error written as `{:error, "text"}` in the validations, changes and other modules your resources use. Run `mix gettext.extract --merge` to get them.
+
 ## 0.4.0 — 2026-12-22
 
 ### Breaking
