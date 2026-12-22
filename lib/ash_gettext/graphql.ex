@@ -53,7 +53,12 @@ if Code.ensure_loaded?(AshGraphql.Error) do
         )
       end
 
-      %{error | message: translated.(message), short_message: translated.(short_message)}
+      error
+      |> Map.delete(:ash_gettext_error)
+      |> Map.merge(%{
+        message: translated.(message),
+        short_message: translated.(short_message)
+      })
     end
 
     def translate_error(error, _context), do: error

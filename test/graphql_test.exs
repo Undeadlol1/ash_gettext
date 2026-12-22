@@ -104,6 +104,16 @@ defmodule AshGettext.GraphqlTest do
                create_note(~s|title: "lost"|, @russian)
     end
 
+    test "sends the client no field of this library's own" do
+      error = AshGettext.Error.exception(code: :weight_too_low, message: "greeting")
+      reply = AshGraphql.Error.to_error(error)
+
+      assert reply
+             |> AshGettext.Graphql.translate_error(%{domain: Graph, actor: @russian})
+             |> Map.keys()
+             |> Enum.sort() == [:code, :fields, :message, :short_message, :vars]
+    end
+
     test "reaches an English reader in English" do
       assert %{"message" => "Weight must be at least 30 kg", "code" => "weight_too_low"} =
                create_note(~s|title: "heavy"|, @english)

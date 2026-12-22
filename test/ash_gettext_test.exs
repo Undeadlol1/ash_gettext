@@ -116,6 +116,26 @@ defmodule AshGettextTest do
                AshGettext.translate_or_missing(Backend, "no_such_domain", "greeting", [], "ru")
     end
 
+    test "a text the region's catalog lacks comes from the language's catalog" do
+      assert AshGettext.translate_or_missing(Backend, @text_domain, "greeting", [], "ru_BY") ==
+               {:ok, "Привет"}
+
+      assert AshGettext.translate_plural(
+               Backend,
+               "plurals",
+               "%{count} apple",
+               "%{count} apples",
+               5,
+               [],
+               "ru_BY"
+             ) == "5 яблок"
+    end
+
+    test "a text neither the region nor the language has is reported as :missing" do
+      assert {:missing, "no such text"} =
+               AshGettext.translate_or_missing(Backend, @text_domain, "no such text", [], "ru_BY")
+    end
+
     test "never reports the source locale as :missing, even with no catalog entry" do
       assert {:ok, "That exact msgid"} =
                AshGettext.translate_or_missing(
@@ -328,5 +348,15 @@ defmodule AshGettextTest do
     test "derives the supported locales from the backend's catalogs" do
       assert Enum.sort(AshGettext.known_locales(Backend)) == ["en", "ru"]
     end
+  end
+
+  test "a value written into an error text that is part of another value (1 in 10)" do
+    assert AshGettext.translate_error_text(
+             Backend,
+             ["ash_builtin"],
+             "must have length of between 1 and 10",
+             [min: 1, max: 10],
+             "ru"
+           ) == {:ok, "длина должна быть от 1 до 10"}
   end
 end

@@ -55,4 +55,8 @@ defmodule AshGettext.InfoTest do
       assert Info.settings(AshGettextFixture.SwitchedOff) == :error
     end
   end
+
+  test "a resolver may answer with an atom" do
+    assert Info.language(AshGettextFixture.Shipping, %{language: :ru}) == {Backend, "ru"}
+  end
 end

@@ -14,12 +14,7 @@ defmodule AshGettext.Locale.Normalizer do
   @doc """
   Reduce `locale` to a supported locale, or `default` when it maps to none.
 
-  Anything from the first `.` or `@` on is dropped (`pt_BR.UTF-8` is `pt_BR`).
-  The rest is split on `-` and `_`. The longest run of parts is tried first,
-  then one part fewer, down to the language alone, so `"zh-Hant-TW"` tries
-  `zh_Hant_TW`, `zh_Hant`, then `zh`. Case is ignored and `-` counts as `_`.
-  The result is spelled as in `supported`. If nothing matches, or the locale is
-  `nil`, the result is `default`.
+  The most exact match wins: `pt-BR` gives `pt_BR`, else `pt`, else `default`.
 
       iex> AshGettext.Locale.Normalizer.normalize("ru_RU", ["en", "ru"], "en")
       "ru"

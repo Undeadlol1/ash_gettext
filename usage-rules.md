@@ -74,16 +74,16 @@ defaults; add options only when a requirement demands them.
 
 - Actions find their language themselves. For the pure functions, pass the
   `locale` argument; `AshGettext.Locale.Normalizer.normalize(locale,
-  AshGettext.known_locales(backend), "en")` cuts `"ru_RU"` to `"ru"` and
-  falls back to the default for a language with no catalog.
+  AshGettext.known_locales(backend), "en")` gives `"pt_BR"` for
+  `"pt-BR"` when that catalog exists, else `"pt"`, else the default.
 - A domain names one resolver: `locale_resolver MyApp.LocaleResolver`. It is
   required: the build fails without it.
 - A resolver implements `@behaviour AshGettext.Locale.Resolver` with
   `resolve/1`. It receives the actor (never `nil`) and returns a locale
   string, or `nil` for Gettext's current language:
   `def resolve(%{language: language}), do: language` and
-  `def resolve(_actor), do: nil`. The answer is cut to its language
-  (`"ru_RU"` becomes `"ru"`); one with no catalog becomes `default_locale`.
+  `def resolve(_actor), do: nil`. The answer is fitted to a catalog
+  (`"pt-BR"` reads `pt_BR`, else `pt`); one with no catalog becomes `default_locale`.
 - There is no language in the action context. With no actor, such as a
   visitor who is not signed in, wrap the call in
   `Gettext.with_locale(MyApp.Gettext, "ru", fn -> ... end)`.

@@ -55,4 +55,14 @@ defmodule AshGettext.ProcessLanguageTest do
                Ash.create(Parcel, %{weight: 5})
     end)
   end
+
+  test "labels fit a process language such as ru-RU to the catalog, as errors do" do
+    parcel = placed_parcel()
+
+    Gettext.with_locale(Backend, "ru-RU", fn ->
+      assert AshGettextFixture.ParcelStatus.label(:placed) == "Заказ размещён"
+      assert AshGettext.attribute_label(Parcel, :weight) == "Вес"
+      assert Ash.load!(parcel, :status_label).status_label == "Заказ размещён"
+    end)
+  end
 end
