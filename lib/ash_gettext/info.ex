@@ -85,17 +85,22 @@ defmodule AshGettext.Info do
   end
 
   @doc false
-  @spec resolved(module() | map(), term()) :: {module(), String.t()} | nil | :failed
-  def resolved(_domain, nil), do: nil
+  # With a `backend`, the answer is fitted to its catalogs instead of the domain's.
+  @spec resolved(module() | map(), term(), module() | nil) ::
+          {module(), String.t()} | nil | :failed
+  def resolved(domain, actor, backend \\ nil)
+  def resolved(_domain, nil, _backend), do: nil
 
-  def resolved(domain, actor) do
+  def resolved(domain, actor, backend) do
     with {:ok, %{locale_resolver: resolver} = settings} when resolver != nil <-
            locale_settings(domain),
          answer when is_binary(answer) <- resolve(resolver, actor) do
-      {settings.backend,
+      backend = backend || settings.backend
+
+      {backend,
        AshGettext.Locale.Normalizer.normalize(
          answer,
-         settings.supported_locales,
+         AshGettext.known_locales(backend),
          settings.default_locale
        )}
     else

@@ -18,17 +18,30 @@ defmodule AshGettext.Calculations.EnumLabel do
       Enum.map(records, &label(opts[:enum], Map.get(&1, opts[:attribute])))
     end
 
-    case language(records, context) do
+    case language(records, opts[:enum].__ash_gettext_enum__(), context) do
       {backend, locale} -> Gettext.with_locale(backend, locale, labels)
       nil -> labels.()
     end
   end
 
-  defp language([%resource{} | _], context) do
-    AshGettext.Info.language(Ash.Resource.Info.domain(resource), context.actor)
+  defp language([], _backend, _context), do: nil
+
+  defp language([%resource{} | _], backend, context) do
+    case AshGettext.Info.resolved(Ash.Resource.Info.domain(resource), context.actor, backend) do
+      {_backend, _locale} = language -> language
+      _no_answer -> callers_language(backend, context)
+    end
   end
 
-  defp language([], _context), do: nil
+  # Ash loads some related records in a task, which has no Gettext language of its own.
+  defp callers_language(backend, %{
+         source_context: %{shared: %{ash_gettext_caller: {caller, locale}}}
+       })
+       when caller != self() do
+    if Gettext.get_locale(backend) == AshGettext.source_locale(backend), do: {backend, locale}
+  end
+
+  defp callers_language(_backend, _context), do: nil
 
   defp label(enum, values) when is_list(values), do: Enum.map(values, &label(enum, &1))
   defp label(_enum, nil), do: nil

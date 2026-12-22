@@ -15,9 +15,25 @@ defmodule AshGettext.Resource.Preparations.TranslateErrors do
 
   @impl true
   def prepare(query, opts, _context) do
+    query = remember_caller(query)
+
     if opts[:late?] || not late_pass?(query.action),
       do: translating(query),
       else: query
+  end
+
+  # Reaches the related reads Ash runs in a task, for the labels loaded there.
+  defp remember_caller(%{context: %{shared: %{ash_gettext_caller: _caller}}} = query), do: query
+
+  defp remember_caller(query) do
+    case AshGettext.Info.locale_settings(query.domain) do
+      {:ok, %{backend: backend}} ->
+        caller = {self(), Gettext.get_locale(backend)}
+        Ash.Query.set_context(query, %{shared: %{ash_gettext_caller: caller}})
+
+      :error ->
+        query
+    end
   end
 
   defp late_pass?(%{preparations: preparations}),

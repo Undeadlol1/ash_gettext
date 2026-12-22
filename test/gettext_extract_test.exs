@@ -34,6 +34,9 @@ defmodule AshGettext.GettextExtractTest do
         weight when is_integer(weight) and weight > 900 ->
           {:error, field: :weight, message: "too heavy"}
 
+        13 ->
+          {:error, "thirteen is unlucky"}
+
         _fine ->
           :ok
       end
@@ -303,6 +306,15 @@ defmodule AshGettext.GettextExtractTest do
     test "a message in a validation module, at its own line", %{pots: pots, source: source} do
       assert references(pots, "must weigh at least 30 kg") == [
                {source, line_of(~s|message: "must weigh at least 30 kg"|)}
+             ]
+    end
+
+    test "a plain `{:error, text}` in a validation module, at its own line", %{
+      pots: pots,
+      source: source
+    } do
+      assert references(pots, "thirteen is unlucky") == [
+               {source, line_of(~s|{:error, "thirteen is unlucky"}|)}
              ]
     end
 

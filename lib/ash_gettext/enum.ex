@@ -60,7 +60,7 @@ defmodule AshGettext.Enum do
       use Ash.Type.Enum, values: unquote(values)
 
       @doc false
-      def __ash_gettext_enum__, do: true
+      def __ash_gettext_enum__, do: unquote(backend)
 
       def label(nil), do: nil
 
