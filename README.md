@@ -35,6 +35,23 @@ hd(error_for_english_user.errors).message  #=> "can't be blank"
 
 Every enum attribute gets a translated `_label` field that clients can load. Errors come back in the user's language. The English you write is the key.
 
+### New to Gettext?
+
+[Gettext](https://hexdocs.pm/gettext) is Elixir's standard translation
+library. You write the text in your code, in one language.
+`mix gettext.extract` collects it into a template (a `.pot` file). Each
+language has a catalog (a `.po` file), where a translator writes the
+translation under each text:
+
+```po
+# priv/gettext/ru/LC_MESSAGES/ash.po
+msgid "Ready for pickup"
+msgstr "Ожидает выдачи"
+```
+
+`msgid` is the text you wrote and `msgstr` is its translation. The file's
+name, here `ash`, is its text domain.
+
 ## Installation
 
 Add it to your deps:
@@ -47,7 +64,10 @@ def deps do
 end
 ```
 
-Your app needs a Gettext backend (`use Gettext.Backend, otp_app: :my_app`).
+Your app needs a [Gettext backend](https://hexdocs.pm/gettext/Gettext.Backend.html):
+the module that reads your translation files. A Phoenix app already has one,
+`MyAppWeb.Gettext`. To write one, put `use Gettext.Backend, otp_app: :my_app`
+in a module.
 
 ## Usage
 
