@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 — 2026-12-29
+
+### Docs
+
+- The README now says what Gettext is in a few lines, for readers who have never used it: what a template, a catalog, a `msgid` and a backend are, with links to Gettext's own docs.
+
 ## 0.4.1 — 2026-12-22
 
 ### Fixed
